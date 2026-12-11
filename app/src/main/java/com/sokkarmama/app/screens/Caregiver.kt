@@ -134,10 +134,10 @@ private fun LinkRow(label: String, trailing: String? = null, last: Boolean = fal
             else Text("›", fontSize = 20.sp, color = C.Muted)
         }
     }
-    if (!last) HorizontalDivider(color = Color2.Divider)
+    if (!last) HorizontalDivider(color = CgColors.Divider)
 }
 
-private object Color2 { val Divider = androidx.compose.ui.graphics.Color(0xFFF0ECE5) }
+private object CgColors { val Divider = androidx.compose.ui.graphics.Color(0xFFF0ECE5) }
 
 // ---------- PIN ----------
 
@@ -417,7 +417,7 @@ fun FoodRulesScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
-                        HorizontalDivider(color = Color2.Divider)
+                        HorizontalDivider(color = CgColors.Divider)
                     }
                 }
             }
