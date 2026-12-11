@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SokkarMama" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FBF7F1</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
+    <color name="ground">#FBF7F1</color>
+    <color name="teal">#0F5C55</color>
+</resources>
