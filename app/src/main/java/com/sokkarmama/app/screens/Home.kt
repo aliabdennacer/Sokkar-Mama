@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Bloodtype
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -162,7 +163,7 @@ fun HomeScreen(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton("قيسي السكر", onGlucose, Modifier.weight(1f), color = C.SaffronTint, textColor = C.SaffronText, icon = Icons.Filled.Bloodtype, height = 84.dp, fontSize = 17)
+            BigButton("صوّري ماكينة السكر", onGlucose, Modifier.weight(1f), color = C.SaffronTint, textColor = C.SaffronText, icon = Icons.Filled.PhotoCamera, height = 84.dp, fontSize = 17)
             BigButton("عيّطي لولادك", { callFamily(context, d.family.firstOrNull()?.phone) }, Modifier.weight(1f), color = C.TealTint, textColor = C.TealDark, icon = Icons.Filled.Phone, height = 84.dp, fontSize = 17)
         }
 

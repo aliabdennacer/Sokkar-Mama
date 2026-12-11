@@ -1,5 +1,16 @@
 package com.sokkarmama.app.screens
 
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.core.content.FileProvider
+import com.sokkarmama.app.data.MeterReader
+import java.io.File
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,9 +104,45 @@ fun MedicineScreen(medId: String, time: String, onDone: () -> Unit) {
 @Composable
 fun GlucoseScreen(onBack: () -> Unit, onLow: () -> Unit) {
     val d by Store.data.collectAsState()
+    val context = LocalContext.current
     var value by remember { mutableStateOf("") }
     var after by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf<Int?>(null) }
+    var photo by remember { mutableStateOf<Bitmap?>(null) }
+    var reading by remember { mutableStateOf(false) }
+    var detected by remember { mutableStateOf<Int?>(null) }
+    var notFound by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    val photoUri = remember {
+        val dir = File(context.cacheDir, "photos").apply { mkdirs() }
+        FileProvider.getUriForFile(context, context.packageName + ".files", File(dir, "meter.jpg"))
+    }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        if (ok) {
+            photo = MeterReader.preview(context, photoUri)
+            reading = true; detected = null; notFound = false; editing = false
+            Speaker.speak("دقيقة، كنقرا الرقم")
+            MeterReader.read(context, photoUri) { v ->
+                reading = false
+                if (v != null) {
+                    detected = v; value = v.toString()
+                    Speaker.speak("قريت $v. واش هادا هو الرقم اللي فالماكينة؟")
+                } else {
+                    notFound = true
+                    Speaker.speak("ما قدرتش نقرا الرقم. عاودي صوّري، ولا كتبيه.")
+                }
+            }
+        }
+    }
+    fun takePhoto() {
+        try { camera.launch(photoUri) } catch (e: Exception) { notFound = true }
+    }
+    fun save() {
+        val v = value.toIntOrNull() ?: return
+        if (v < 20 || v > 600) return
+        Store.addReading(v, after)
+        if (v < d.lowLimit) onLow() else saved = v
+    }
 
     val s = saved
     if (s != null) {
@@ -111,23 +158,56 @@ fun GlucoseScreen(onBack: () -> Unit, onLow: () -> Unit) {
         return
     }
 
+    val confirming = detected != null && !editing && !reading
     Screen(title = "قياس السكر", onBack = onBack, bottom = {
-        BigButton("سجّلي", {
-            val v = value.toIntOrNull() ?: return@BigButton
-            if (v < 20 || v > 600) return@BigButton
-            Store.addReading(v, after)
-            if (v < d.lowLimit) onLow() else saved = v
-        }, icon = Icons.Filled.Check, height = 64.dp)
+        if (confirming) {
+            BigButton("إيه، صحيح", { save() }, icon = Icons.Filled.Check, height = 64.dp, fontSize = 21)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton("لا، نبدّلو", { editing = true }, Modifier.weight(1f), color = C.Soft, textColor = C.Ink, height = 54.dp, fontSize = 17)
+                BigButton("عاودي صوّري", { takePhoto() }, Modifier.weight(1f), color = C.Soft, textColor = C.Ink, icon = Icons.Filled.PhotoCamera, height = 54.dp, fontSize = 17)
+            }
+        } else if (!reading) {
+            BigButton("سجّلي", { save() }, icon = Icons.Filled.Check, height = 62.dp)
+        }
     }) {
-        CardBox {
-            Text("شنو كاين فالماكينة؟", fontSize = 18.sp, color = C.Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Text(value.ifEmpty { "—" }, fontSize = 60.sp, fontWeight = FontWeight.Bold, color = C.Teal, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        photo?.let {
+            Image(it.asImageBitmap(), contentDescription = "تصويرة الماكينة", contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(22.dp)))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Toggle("قبل الماكلة", !after, Modifier.weight(1f)) { after = false }
-            Toggle("من بعد الماكلة", after, Modifier.weight(1f)) { after = true }
+        when {
+            reading -> CardBox {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(color = C.Teal, modifier = Modifier.size(32.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Text("دقيقة، كنقرا الرقم…", fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            confirming -> CardBox {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Text("قريت فالماكينة:", fontSize = 17.sp, color = C.Muted)
+                    Text("$detected", fontSize = 60.sp, fontWeight = FontWeight.Bold, color = C.Teal)
+                    Text("واش هادا هو الرقم اللي كاين؟", fontSize = 19.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                }
+            }
+            else -> {
+                if (photo == null || notFound) {
+                    BigButton("صوّري الماكينة ديال السكر", { takePhoto() }, color = C.SaffronTint, textColor = C.SaffronText, icon = Icons.Filled.PhotoCamera, height = 80.dp, fontSize = 19)
+                }
+                if (notFound) Chip("ما قدرتش نقرا الرقم. عاودي صوّري قريب، ولا كتبيه هنا", C.RedText, C.RedTint)
+                Text(if (editing) "كتبي الرقم الصحيح:" else "ولا كتبي الرقم:", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                CardBox(padding = 10.dp) {
+                    Text(value.ifEmpty { "—" }, fontSize = 52.sp, fontWeight = FontWeight.Bold, color = C.Teal, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+                Keypad(onDigit = { if (value.length < 3) value += it }, onDelete = { value = value.dropLast(1) })
+            }
         }
-        Keypad(onDigit = { if (value.length < 3) value += it }, onDelete = { value = value.dropLast(1) })
+        if (!reading) {
+            Text("قستيه:", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Toggle("قبل الماكلة", !after, Modifier.weight(1f)) { after = false }
+                Toggle("من بعد الماكلة", after, Modifier.weight(1f)) { after = true }
+            }
+        }
     }
 }
 
