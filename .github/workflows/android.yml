@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,3 +31,15 @@ jobs:
         with:
           name: SokkarMama-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Publish debug pre-release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk SokkarMama-debug.apk
+          gh release delete debug-latest --yes --cleanup-tag || true
+          gh release create debug-latest SokkarMama-debug.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Sokkar Mama · debug build" \
+            --notes "Latest debug build from main (${GITHUB_SHA::7}). Download SokkarMama-debug.apk below and install it on an Android 8+ phone (allow installing unknown apps)."

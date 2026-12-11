@@ -19,10 +19,11 @@ An Android app that helps a Moroccan mom live with diabetes, in **Darija, by voi
 
 ## Get the APK (no coding needed)
 
-1. Open the **Actions** tab of this repository.
-2. Open the latest green **Build APK** run.
-3. Download the **SokkarMama-debug-apk** artifact, unzip it, and install the `.apk` on the phone
-   (allow "Install unknown apps" for your browser or Files app).
+Download the latest debug build directly on the phone:
+**https://github.com/aliabdennacer/Sokkar-Mama/releases/download/debug-latest/SokkarMama-debug.apk**
+
+Open it and install (allow "Install unknown apps" for your browser or Files app).
+Every push to `main` rebuilds the APK and replaces this pre-release.
 
 ## Phone requirements
 - Android 8.0 or newer.
