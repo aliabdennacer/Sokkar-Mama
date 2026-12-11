@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sokkarmama.app.data.Food
 import com.sokkarmama.app.data.Foods
+import com.sokkarmama.app.data.verdictNow
 import com.sokkarmama.app.ui.BigButton
 import com.sokkarmama.app.ui.C
 import com.sokkarmama.app.ui.CardBox
@@ -114,7 +115,7 @@ private object Color2 {
 
 @Composable
 fun VerdictScreen(food: Food, heard: String, onBack: () -> Unit, onAgain: () -> Unit) {
-    val s = styleOf(food.verdict)
+    val s = styleOf(food.verdictNow())
     val spoken = "${s.label}. ${food.reason} ${food.tip}"
     LaunchedEffect(food.id) { Speaker.speak(spoken) }
     Screen(title = "واش هادا مزيان ليا؟", onBack = onBack, bottom = {
@@ -150,7 +151,7 @@ fun VerdictScreen(food: Food, heard: String, onBack: () -> Unit, onAgain: () -> 
             BigButton("سمعي الجواب", { Speaker.speak(spoken) }, outlined = true, icon = Icons.AutoMirrored.Filled.VolumeUp, height = 52.dp, fontSize = 17)
         }
         CardBox(color = C.GreenTint) {
-            Text(if (food.verdict.name == "RED") "بلاصتو، تقدري:" else "نصيحة صغيرة:", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.GreenText)
+            Text(if (food.verdictNow().name == "RED") "بلاصتو، تقدري:" else "نصيحة صغيرة:", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.GreenText)
             Text(food.tip, fontSize = 17.sp, lineHeight = 28.sp)
         }
         Legend()

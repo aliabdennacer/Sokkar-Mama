@@ -92,7 +92,10 @@ fun MedicineScreen(medId: String, time: String, onDone: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Chip("جا وقت الدوا", C.Teal, C.White)
             Text(time, fontSize = 60.sp, fontWeight = FontWeight.Bold, color = C.Teal)
-            IconBubble(Icons.Filled.Medication, C.Teal, C.White, 140.dp)
+            val boxPhoto = remember(medId) { medPhoto(context, medId) }
+            if (boxPhoto != null) Image(boxPhoto.asImageBitmap(), contentDescription = "علبة الدوا", contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(22.dp)))
+            else IconBubble(Icons.Filled.Medication, C.Teal, C.White, 140.dp)
             Text(med.name, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text("${med.dose} · ${med.meal.darija}", fontSize = 20.sp, color = C.Ink, textAlign = TextAlign.Center)
             BigButton("عاودي سمعي", { Speaker.speak(spoken) }, color = C.White, textColor = C.Teal, icon = Icons.AutoMirrored.Filled.VolumeUp, height = 48.dp, fontSize = 16, modifier = Modifier.width(200.dp))

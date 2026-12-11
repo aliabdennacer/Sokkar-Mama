@@ -46,7 +46,11 @@ data class AppData(
     val counters: Map<String, Int> = emptyMap(),
     val family: List<Contact> = emptyList(),
     val voiceScore: Int = -1,
-    val teaTarget: Int = 6
+    val teaTarget: Int = 6,
+    /** Simple mode hides everything on Home except the essentials. */
+    val simpleMode: Boolean = false,
+    /** Caregiver/doctor overrides of a food verdict: foodId -> GREEN/AMBER/RED. */
+    val foodOverrides: Map<String, String> = emptyMap()
 )
 
 /** Tiny persistent store: one JSON blob in SharedPreferences, exposed as a StateFlow. */
@@ -106,6 +110,8 @@ object Store {
         o.put("highLimit", d.highLimit)
         o.put("voiceScore", d.voiceScore)
         o.put("teaTarget", d.teaTarget)
+        o.put("simpleMode", d.simpleMode)
+        o.put("foodOverrides", JSONObject().apply { d.foodOverrides.forEach { (k, v) -> put(k, v) } })
         o.put("medicines", JSONArray().apply {
             d.medicines.forEach { m ->
                 put(JSONObject().apply {
@@ -136,6 +142,7 @@ object Store {
             val taken = o.optJSONArray("taken") ?: JSONArray()
             val counters = o.optJSONObject("counters") ?: JSONObject()
             val fam = o.optJSONArray("family") ?: JSONArray()
+            val over = o.optJSONObject("foodOverrides") ?: JSONObject()
             AppData(
                 onboarded = o.optBoolean("onboarded", false),
                 pin = o.optString("pin", ""),
@@ -145,6 +152,8 @@ object Store {
                 highLimit = o.optInt("highLimit", 180),
                 voiceScore = o.optInt("voiceScore", -1),
                 teaTarget = o.optInt("teaTarget", 6),
+                simpleMode = o.optBoolean("simpleMode", false),
+                foodOverrides = over.keys().asSequence().associateWith { over.getString(it) },
                 medicines = (0 until meds.length()).map { i ->
                     val m = meds.getJSONObject(i)
                     val t = m.optJSONArray("times") ?: JSONArray()

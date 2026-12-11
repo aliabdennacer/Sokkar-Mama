@@ -27,6 +27,10 @@ data class Food(
     val tip: String
 )
 
+/** The verdict Mom sees: the caregiver's override if one is set, otherwise the default. */
+fun Food.verdictNow(): Verdict =
+    Store.data.value.foodOverrides[id]?.let { runCatching { Verdict.valueOf(it) }.getOrNull() } ?: verdict
+
 object Foods {
     val all: List<Food> = listOf(
         // ---- Fruits ----

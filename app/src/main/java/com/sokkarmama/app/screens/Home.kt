@@ -167,13 +167,13 @@ fun HomeScreen(
             BigButton("عيّطي لولادك", { callFamily(context, d.family.firstOrNull()?.phone) }, Modifier.weight(1f), color = C.TealTint, textColor = C.TealDark, icon = Icons.Filled.Phone, height = 84.dp, fontSize = 17)
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (!d.simpleMode) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BigButton("سيمانتي", onWeek, Modifier.weight(1f), color = C.White, textColor = C.Teal, height = 52.dp, fontSize = 15)
             BigButton("عادات اليوم", onHabits, Modifier.weight(1f), color = C.White, textColor = C.Teal, height = 52.dp, fontSize = 15)
             BigButton("جدول الماكلة", onFoods, Modifier.weight(1f), color = C.White, textColor = C.Teal, height = 52.dp, fontSize = 15)
         }
 
-        CardBox(padding = 14.dp, onClick = { Speaker.speak(tip) }) {
+        if (!d.simpleMode) CardBox(padding = 14.dp, onClick = { Speaker.speak(tip) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).clip(CircleShape).background(C.Teal), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = "سمعي نصيحة اليوم", tint = C.White)

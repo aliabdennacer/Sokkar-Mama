@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.sokkarmama.app.data.Category
 import com.sokkarmama.app.data.Food
 import com.sokkarmama.app.data.Foods
+import com.sokkarmama.app.data.verdictNow
 import com.sokkarmama.app.data.Store
 import com.sokkarmama.app.ui.BigButton
 import com.sokkarmama.app.ui.C
@@ -224,7 +225,7 @@ fun GiSearchScreen(start: Category, onBack: () -> Unit, onVoice: () -> Unit, onO
                     Text("السكر", Modifier.width(110.dp), fontSize = 13.sp, color = C.Muted, fontWeight = FontWeight.SemiBold)
                 }
                 Foods.inCategory(tab).forEach { f ->
-                    val s = styleOf(f.verdict)
+                    val s = styleOf(f.verdictNow())
                     Surface(onClick = { onOpen(f) }, color = C.White) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(f.name, Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -241,7 +242,7 @@ fun GiSearchScreen(start: Category, onBack: () -> Unit, onVoice: () -> Unit, onO
 
 @Composable
 fun GiResultScreen(food: Food, onBack: () -> Unit, onAnother: () -> Unit) {
-    val s = styleOf(food.verdict)
+    val s = styleOf(food.verdictNow())
     val spoken = "${food.name}. ${food.reason} ${food.tip}"
     androidx.compose.runtime.LaunchedEffect(food.id) { Speaker.speak(spoken) }
     Screen(onBack = onBack, bottom = {

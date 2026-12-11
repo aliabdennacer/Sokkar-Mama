@@ -28,6 +28,11 @@ import com.sokkarmama.app.data.Foods
 import com.sokkarmama.app.data.Store
 import com.sokkarmama.app.reminders.Reminders
 import com.sokkarmama.app.screens.FamilyScreen
+import com.sokkarmama.app.screens.FoodRulesScreen
+import com.sokkarmama.app.screens.HealthSettingsScreen
+import com.sokkarmama.app.screens.HomeScreenSettingsScreen
+import com.sokkarmama.app.screens.MedicinesScreen
+import com.sokkarmama.app.screens.ReportScreen
 import com.sokkarmama.app.screens.GiResultScreen
 import com.sokkarmama.app.screens.GiSearchScreen
 import com.sokkarmama.app.screens.GlucoseScreen
@@ -177,11 +182,20 @@ fun SokkarApp(openMedicine: MutableState<Pair<String, String>?>) {
                 composable("settings") {
                     SettingsScreen(
                         onLock = { goHome(nav) },
-                        onEditMedicine = { nav.navigate("mededit/$it") },
+                        onHealth = { nav.navigate("set/health") },
+                        onMedicines = { nav.navigate("set/medicines") },
+                        onFoodRules = { nav.navigate("set/food") },
                         onFamily = { nav.navigate("family") },
-                        onVoiceTest = { nav.navigate("voicetest") }
+                        onVoiceTest = { nav.navigate("voicetest") },
+                        onHomeScreen = { nav.navigate("set/home") },
+                        onReport = { nav.navigate("set/report") }
                     )
                 }
+                composable("set/health") { HealthSettingsScreen(onBack = { nav.popBackStack() }) }
+                composable("set/medicines") { MedicinesScreen(onBack = { nav.popBackStack() }, onEdit = { nav.navigate("mededit/$it") }) }
+                composable("set/food") { FoodRulesScreen(onBack = { nav.popBackStack() }) }
+                composable("set/home") { HomeScreenSettingsScreen(onBack = { nav.popBackStack() }) }
+                composable("set/report") { ReportScreen(onBack = { nav.popBackStack() }) }
                 composable("mededit/{id}") { entry ->
                     MedicineEditScreen(entry.arguments?.getString("id") ?: "new", onDone = { nav.popBackStack() })
                 }
